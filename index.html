@@ -1,0 +1,124 @@
+class RaceCar:
+    """Represents a single luxury race car with specific performance stats."""
+    
+    def __init__(self, brand, max_speed, acceleration):
+        self.brand = brand
+        self.max_speed = max_speed        # Max speed (units/update)
+        self.acceleration = acceleration  # Acceleration rate (units/update/update)
+        self.position = 0.0               # Current position on the track (0.0 to Track_Length)
+        self.current_velocity = 0.0       # Current velocity (units/update)
+        self.is_player = False            # Can be set to True for player-controlled car
+
+    def __str__(self):
+        return f"{self.brand} (Max Speed: {self.max_speed:.1f}, Accel: {self.acceleration:.1f})"
+
+    def accelerate(self):
+        """Increases car velocity, capping at max_speed."""
+        self.current_velocity += self.acceleration
+        if self.current_velocity > self.max_speed:
+            self.current_velocity = self.max_speed
+    
+    def move(self):
+        """Updates the car's position based on its current velocity."""
+        self.position += self.current_velocity
+        # --- Game Constants ---
+TRACK_LENGTH = 1000.0  # The finish line position
+
+# --- Car Selection & Stat Assignment ---
+def initialize_cars(player_car_brand):
+    """Creates all participating cars with brand-based stats."""
+    
+    # Assign different stats to simulate brand performance (Higher stats = Faster)
+    stats = {
+        "Bugatti":      (25.0, 3.5), # Fastest
+        "McLaren":      (24.0, 3.2),
+        "Ferrari":      (23.0, 3.0),
+        "Lamborghini":  (22.0, 2.8),
+        "Porsche":      (21.0, 2.5),
+        "Aston Martin": (20.0, 2.3), # Slower, but still luxurious
+    }
+    
+    cars = []
+    
+    for brand, (speed, accel) in stats.items():
+        car = RaceCar(brand, speed, accel)
+        if brand == player_car_brand:
+            car.is_player = True
+        cars.append(car)
+        
+    return cars
+
+# --- Example Setup ---
+# Let's say the player chose 'Ferrari'
+PLAYER_CHOICE = "Ferrari" 
+ALL_CARS = initialize_cars(PLAYER_CHOICE)
+
+print(f"🏁 Track Length: {TRACK_LENGTH} units")
+print(f"👤 Player Selected: {PLAYER_CHOICE}")
+print("--- Race Participants ---")
+for car in ALL_CARS:
+    print(car)
+    def handle_ai_movement(car):
+    """Simple AI: always accelerate."""
+    car.accelerate()
+    car.move()
+
+def handle_player_input(player_car, input_command):
+    """Handles player input (e.g., from keyboard press)."""
+    if input_command == 'A': # 'A' for Accelerate
+        player_car.accelerate()
+    
+    # Optional: Add braking/steering logic here for a real game
+    
+    player_car.move()
+
+def update_car_positions(cars, player_input=None):
+    """Applies movement logic to all cars."""
+    for car in cars:
+        if car.is_player:
+            # Player input would come from the game loop's event handler
+            # In this simulation, let's assume the player is continuously accelerating
+            handle_player_input(car, 'A') 
+        else:
+            handle_ai_movement(car)
+            def check_for_winner(cars, finish_line):
+    """Returns the winning car if the finish line is crossed, otherwise returns None."""
+    for car in cars:
+        if car.position >= finish_line:
+            return car
+    return None
+    def run_race_simulation(cars, track_length):
+    """Simulates the race until a winner is found."""
+    
+    winner = None
+    time_step = 0
+    
+    print("\n--- Race Start! ---")
+    
+    while winner is None and time_step < 500: # Max 500 steps to prevent infinite loop
+        time_step += 1
+        
+        # 1. Update all car positions
+        # In a real game, player_input would be grabbed here
+        update_car_positions(cars) 
+        
+        # 2. Check for winner
+        winner = check_for_winner(cars, track_length)
+        
+        # 3. Optional: Print race state every 50 steps
+        if time_step % 50 == 0:
+            print(f"\n[Time Step {time_step}]")
+            # Sort cars by position for a leaderboard view
+            leaderboard = sorted(cars, key=lambda c: c.position, reverse=True)
+            for i, car in enumerate(leaderboard):
+                print(f"  #{i+1}: {car.brand:<15} - Position: {car.position:.2f}/{track_length} - Speed: {car.current_velocity:.2f}")
+
+    print("\n--- Race Finished! ---")
+    
+    if winner:
+        print(f"🏆 The **{winner.brand.upper()}** wins the race in {time_step} steps!")
+    else:
+        print("The race timed out before a winner crossed the finish line.")
+
+# --- Execute the Simulation ---
+# run_race_simulation(ALL_CARS, TRACK_LENGTH)
